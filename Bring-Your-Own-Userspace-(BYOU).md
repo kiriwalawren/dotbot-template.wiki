@@ -30,6 +30,7 @@ We achieve a lot of great benefits from this approach:
       - [Automated zsh, vim, and tmux plugin installations](#automated-zsh-vim-and-tmux-plugin-installations)
    - [`Dockerfile` End](#dockerfile-end)
 - [Container Host Configuration](#container-host-configuration)
+   - [Download Docker Container](#download-docker-container)
    - [Shims](#shims)
       - [Dotfile Shim](#dotfile-shim)
       - [Bash Shims](#bash-shims)
@@ -225,6 +226,8 @@ FROM alpine:latest
 MAINTAINER <FirstName> <LastName>
 LABEL maintainer "<FirstName> <LastName> <<email@mail.com>>"
 ```
+Be sure to replace any thing angle brackets (one pair should stay for email).
+
 _Pro Tip:_ If you plan to use `tmuxinator`, use `FROM ruby:alpine` instead
 
 Second, we are going to define several variables and set our user to root for preceding commands. Add the following to your `Dockerfile`
@@ -240,6 +243,7 @@ ARG vcsowner=<Your GitHub Username>
 
 USER root
 ```
+Be sure to replace anything in angle brackets.
 
 ### Package Installation
 Now, we are going install our core userspace dependencies using `apk`. For our use case, these will be some typical linux dependencies, `neovim`, `zsh`, `git`, and `docker`.
@@ -345,7 +349,17 @@ CMD []
 
 ## Container Host Configuration
 Now that we have created our docker container, it is time to configure the host from which we will actually use the container. For the sake of this tutorial, we will cover MacOS and Ubuntu Desktop host configuration.
-We will be installing [Alacritty](https://github.com/alacritty/alacritty) (cross-platform terminal emulator) on the host systems and setting up shims to help us use the container we created.
+We will be installing [Alacritty](https://github.com/alacritty/alacritty) (cross-platform terminal emulator) on the host systems, setting up shims to help us use the container we created, and pre-downloading our docker container.
+
+### Download Docker Container
+We will use Dotbot to pre-download our container image.
+
+Create a file in `./meta/configs` called `download-userspace.yaml` with the following content:
+```yaml
+- shell:
+    - [ docker pull <Docker Hub Username>/userspace:latest, Downloaiding dotfiles container... ]
+```
+Be sure to replace `<Docker Hub Username>`.
 
 ### Shims
 We will be using shims in two forms to help us create a seamless experience between the container and the container host.
@@ -353,7 +367,7 @@ We will be using shims in two forms to help us create a seamless experience betw
 #### Dotfile Shim
 Our dotfile shims will create symlinks between our container host and our `dotfiles` submodule inside our `userspace` repository.
 
-Create a file in the folder `./meta/configs` called `host-dotfiles.yaml` with the following content:
+Create a file in `./meta/configs` called `host-dotfiles.yaml` with the following content:
 ```yaml
 - shell:
   - [ cd meta/dotfiles && ./install-standalone alacritty, Configuring host dotfiles... ]
@@ -376,6 +390,7 @@ We will use bash shims to allow us to invoke programs from within the container 
      -u `id -u` \
      <Docker Hub Username>/userspace:latest "$@"
    ```
+   - Be sure to replace `<Docker Hub Username>`
    - The last volume mapping allows you to use `sudo docker` from within the container and interact with the host docker socket
    - If you want `ssh-agent` and `gpg-agent` passthrough use this content instead
      ```bash
@@ -418,6 +433,88 @@ Since our `dotfiles/alacritty/alacritty.yml` file is configure to use `zsh` when
 Once we have started alacritty, we will be connecte to a terminal inside the container. From there, invoke commands normally.
 
 ### MacOS
+MacOS configuration is pretty simple.
+
+1. Create a file at the root of your `userspace` repository called Brewfile.mac with the following content:
+   ```
+   tap "homebrew/bundle"
+   tap "homebrew/cask"
+   tap "homebrew/core"
+   brew "git"
+   cask "alacritty"
+   cask "docker"
+   ```
+1. Create a file in `./meta/config` called `hombrew.yaml` with the following content:
+   ```yaml
+   - shell:
+       -
+         command: "yes | /bin/bash -c \"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\""
+         description: Installing Homebrew
+         stdin: true
+         stdout: true
+       - [ brew bundle --file Brewfile.mac, Install dependencies]
+   ```
+1. Create a file in `./meta/profiles` called `mac` with the following content
+   ```
+   host-dotfiles
+   shims-sudo
+   homebrew
+   download-userspace
+   ```
+1. From a terminal on your mac, run `./install-profile mac`
+1. Start `Alacritty`
 
 ### Ubuntu Desktop
+Ubuntu Desktop configuration is a bit more involved. However, it is a lot less complicated than it would be without our userspace container.
+
+1. From the root of your `userspace` repository, run `git add submodule https://github.com/alacritty/alacritty meta/alacritty`
+1. Create a folder at the root of your `userspace` repository called `alacritty`
+1. Create a file in `./alacritty` called `build.sh` with the following content:
+   ```bash
+   #!/usr/bin/env bash
+
+   cd meta/alacritty
+   export PKG_CONFIG_PATH=/usr/lib/x86_64-linux-gnu/pkgconfig
+   rustup default stable
+   cargo build --release
+   cp target/release/alacritty /usr/local/bin
+   cp extra/logo/alacritty-term.svg /usr/share/pixmaps/Alacritty.svg
+   desktop-file-install extra/linux/Alacritty.desktop
+   cd ../../
+   ```
+1. Create a file in `./meta/configs` called `alacritty-cargo.yaml` with the following content:
+   ```yaml
+   - shell:
+       - [ ./alacritty/build.sh, Building Alacritty...]
+   ```
+1. Create a file in `./meta/configs` called `alacritty-ubuntu-deps.yaml` with the following content:
+   ```yaml
+   - shell:
+       - apt install -y snapd
+       - snap install rustup --classic
+       - apt-get update
+       - rustup override set stable
+       - rustup update stable
+       - apt-get install -y cmake pkg-config libfreetype6-dev libfontconfig1-dev libxcb-xfixes0-dev python3
+   ```
+1. Create a file in `./meta/configs` called `ubuntu-deps.yaml` with the following content:
+   ```yaml
+   - shell:
+     - apt update
+     - apt upgrade -y
+     - apt-get update
+     - apt-get upgrade -y
+     - [ snap install docker && groupadd -f docker && usermod -aG docker $USER, Installing docker... ]
+   ```
+1. Create a file in `./meta/profiles` called `ubuntu-desktop` with the following contents
+   ```
+   host-dotfiles
+   shims-sudo
+   ubuntu-deps-sudo
+   download-userspace-sudo
+   alacritty-ubuntu-deps-sudo
+   alacritty-cargo-sudo
+   ```
+1. From the root of your `userspace` repository, run `./install-profile ubuntu`
+1. Start `Alacritty`
 
