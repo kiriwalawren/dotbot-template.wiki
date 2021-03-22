@@ -154,7 +154,7 @@ We can also trigger our container to build on changes made to our personal dotfi
    - `PAT_USERNAME` - Your GitHub username
 1. Open a terminal and navigate to your `dotfiles` repository
 1. Create a folder called `./.github/workflows`
-1. Create a new file in `./github/workflows` called `trigger-userspace-build.yml` with the following content
+1. Create a new file in `./github/workflows` called `trigger-userspace-build.yml` with the following content:
    ```yml
    name: Trigger Userspace Container Build
    on:
@@ -392,7 +392,7 @@ We will use bash shims to allow us to invoke programs from within the container 
    ```
    - Be sure to replace `<Docker Hub Username>`
    - The last volume mapping allows you to use `sudo docker` from within the container and interact with the host docker socket
-   - If you want `ssh-agent` and `gpg-agent` passthrough use this content instead
+   - If you want `ssh-agent` and `gpg-agent` passthrough use this content instead:
      ```bash
      #!/bin/bash
 
@@ -454,7 +454,7 @@ MacOS configuration is pretty simple.
          stdout: true
        - [ brew bundle --file Brewfile.mac, Install dependencies]
    ```
-1. Create a file in `./meta/profiles` called `mac` with the following content
+1. Create a file in `./meta/profiles` called `mac` with the following content:
    ```
    host-dotfiles
    shims-sudo
@@ -506,7 +506,7 @@ Ubuntu Desktop configuration is a bit more involved. However, it is a lot less c
      - apt-get upgrade -y
      - [ snap install docker && groupadd -f docker && usermod -aG docker $USER, Installing docker... ]
    ```
-1. Create a file in `./meta/profiles` called `ubuntu-desktop` with the following contents
+1. Create a file in `./meta/profiles` called `ubuntu-desktop` with the following content:
    ```
    host-dotfiles
    shims-sudo
