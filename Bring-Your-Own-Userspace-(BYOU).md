@@ -16,9 +16,22 @@ We achieve a lot of great benefits from this approach:
 <!-- TOC GFM -->
 
 - [Requirements](#requirements)
+- [Getting Started](#getting-started)
 
 <!-- /TOC -->
 
 ## Requirements
 - Personal [dotfiles repository](./Dotfiles-Repository)
 - [Docker Hub Account](https://hub.docker.com)
+
+## Getting Started
+1. Navigate to [dotbot-template](https://github.com/ecarlson94/dotbot-template) in your browser
+1. Click on the green `Use this template` button
+   - This will take you to the `Create a new repository` screen
+1. Name your repository `userspace`
+1. Click on the green `Create repository from template` button
+1. Clone your new `userspace` repository locally
+1. From a terminal at the root of your `userspace` repository, run `git add submodule https://github.com/OWNER/dotfiles meta/dotfiles`
+1. Update the `DOTBOT_DIR` line in [./install-profile](https://github.com/ecarlson94/dotbot-template/blob/main/install-profile#L12) and [./install-standalone](https://github.com/ecarlson94/dotbot-template/blob/main/install-standalone#L12) to `DOTBOT_DIR="dotfiles/meta/dotbot"`
+1. Remove the existing files from `./meta/profiles` and `./meta/configs`
+
