@@ -22,6 +22,13 @@ We achieve a lot of great benefits from this approach:
       - [Adding secrets to the `userspace` repository](#adding-secrets-to-the-userspace-repository)
       - [On changes made in Personal Dotfiles Repo (Optional)](#on-changes-made-in-personal-dotfiles-repo-optional)
    - [Building On PR Creation (Optional)](#building-on-pr-creation-optional)
+- [Creating the `Dockerfile`](#creating-the-dockerfile)
+   - [Setup](#setup)
+   - [Package Installation](#package-installation)
+   - [User Configuration](#user-configuration)
+   - [Dependency Installation](#dependency-installation)
+      - [Automated zsh, vim, and tmux plugin installations](#automated-zsh-vim-and-tmux-plugin-installations)
+   - [`Dockerfile` End](#dockerfile-end)
 
 <!-- /TOC -->
 
@@ -200,4 +207,133 @@ jobs:
 ```
 
 This will build and publish a new image with the `dev` tag whenever a PR is created against the `main` branch.
+
+## Creating the `Dockerfile`
+Now that we have created our build process, we'll create our Dockerfile. Our `Dockerfile` will be where we house our userspace dependencies.
+These will be terminal programs like `zsh`, `neovim`, `tmux`, and `fzf`. Create a file called `Dockerfile` at the root of your `userspace` repository.
+
+### Setup
+First, we need to define our image base. To do that, add the following lines to your `Dockerfile`:
+```dockerfile
+FROM alpine:latest
+MAINTAINER <FirstName> <LastName>
+LABEL maintainer "<FirstName> <LastName> <<email@mail.com>>"
+```
+_Pro Tip:_ If you plan to use `tmuxinator`, use `FROM ruby:alpine` instead
+
+Second, we are going to define several variables and set our user to root for preceding commands. Add the following to your `Dockerfile`
+```dockerfile
+
+ARG user=<pick a username>
+ARG group=wheel
+ARG uid=1000
+ARG dotfiles=dotfiles.git
+ARG userspace=userspace.git
+ARG vcsprovider=github.com
+ARG vcsowner=<Your GitHub Username>
+
+USER root
+```
+
+### Package Installation
+Now, we are going install our core userspace dependencies using `apk`. For our use case, these will be some typical linux dependencies, `neovim`, `zsh`, `git`, and `docker`.
+Any time you need to add a new dependency through a package manager, it will be added to this section.
+Add the following lines to your `Dockerfile`:
+```dockerfile
+
+RUN \
+    echo "http://dl-cdn.alpinelinux.org/alpine/edge/testing" >> /etc/apk/repositories && \
+    apk upgrade --no-cache && \
+    apk add --update --no-cache \
+        sudo \
+        ncurses \
+        ca-certificates \
+        libressl \
+        bash-completion \
+        cmake \
+        ctags \
+        file \
+        curl \
+        build-base \
+        gcc \
+        coreutils \
+        wget \
+        neovim \
+        git git-doc \
+        zsh \
+        docker \
+        docker-compose
+```
+
+### User Configuration
+Next, we need to create a new user to run the container as and clone our `dotfiles` and `userspace` repositories.
+Add the following to your `Dockerfile`:
+```dockerfile
+
+RUN \
+    echo "%${group} ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers && \
+    adduser -D -G ${group} ${user} && \
+    addgroup ${user} docker
+
+COPY ./ /home/${user}/.userspace/
+RUN \
+    git clone --recursive https://${vcsprovider}/${vcsowner}/${dotfiles} /home/${user}/.dotfiles && \
+    chown -R ${user}:${group} /home/${user}/.dotfiles && \
+    chown -R ${user}:${group} /home/${user}/.userspace
+    # For advanced configuration where you would do ssh-agent and gpg-agent passthrough
+    # cd /home/${user}/.userspace && \
+    # git remote set-url origin git@${vcsprovider}:${vcsowner}/${userspace} && \
+    # cd /home/${user}/.dotfiles && \
+    # git remote set-url origin git@${vcsprovider}:${vcsowner}/${dotfiles}
+```
+
+### Dependency Installation
+Our next section will be run as the new user we just created and will contain things we want to install that wouldn't or can't be installed with a package manager.
+Examples would include: `dotfiles`, `vim-plugins`, `zsh-plugins`, `fzf`, `github cli`, `tmuxinator`, among many others.
+For now, we will just install our dotfiles:
+```dockerfile
+USER ${user}
+RUN \
+    cd $HOME/.dotfiles && \
+    ./install-profile default
+```
+
+#### Automated zsh, vim, and tmux plugin installations
+One of the best things about this container process is that we can also use the automated build to pre-install plugin dependencies and plugins for different programs we use.
+We can do this by replacing our 3rd `RUN` command within our `Dockerfile` with the following:
+```dockerfile
+RUN \
+    cd $HOME/.dotfiles && \
+    ./install-profile default && \
+    cd $HOME/.userspace && \
+    ./install-standalone \
+        zsh-dependencies \
+        zsh-plugins \
+        vim-dependencies \
+        vim-plugins \
+        tmux-plugins
+```
+Where `zsh-dependencies`, `zsh-plugins`, `vim-dependencies`, `vim-plugins`, and `tmux-plugins` are `YAML` files located in the `./meta/configs` folder of your `userspace` repository
+
+Here are some examples of how this can be accomplished:
+- [`./meta/configs/zsh-dependencies.yaml`](https://github.com/ecarlson94/dev-container/blob/main/meta/configs/zsh-dependencies.yaml)
+- [`./meta/configs/zsh-plugins.yaml`](https://github.com/ecarlson94/dev-container/blob/main/meta/configs/zsh-plugins.yaml)
+- [`./meta/configs/vim-dependencies.yaml`](https://github.com/ecarlson94/dev-container/blob/main/meta/configs/vim-dependencies.yaml)
+- [`./meta/configs/vim-plugins.yaml`](https://github.com/ecarlson94/dev-container/blob/main/meta/configs/vim-plugins.yaml)
+- [`./meta/configs/tmux-plugins.yaml`](https://github.com/ecarlson94/dev-container/blob/main/meta/configs/tmux-plugins.yaml)
+
+Keep in mind, some of these may require you to add additional packages to be managed via your first `RUN` command in your `Dockerfile`.
+
+### `Dockerfile` End
+We want our command history to persist outside the lifecycle of the container. So, lets add an environment variable to manually set the `histfile` location:
+```dockerfile
+
+ENV HISTFILE=/config/.history
+```
+
+Lastly, we'll add an empty `CMD` command
+```dockerfile
+
+CMD []
+```
 

@@ -21,14 +21,22 @@ This tutorial will only cover dotfiles and symlink management. For userspace dep
 1. Remove the existing files from `./meta/profiles` and `./meta/configs`
 
 ## Making it Your Own
-Now it is time for the fun part. We will add our first dotfile configuration. This tutorial will use `vim` and `zsh` as our first dotfiles.
+Now it is time for the fun part. We will add our first dotfile configuration. This tutorial will use `vim`, `zsh`, and `alacritty` as our first dotfiles.
 A good practice from an organizational standpoint is to create a separate folder at the root of our `dotfiles` repository for each program we want to manage dotfiles.
 
-1. At the root of your `dotfiles` repository, create two new folders
-   - `vim`
-   - `zsh`
+1. At the root of your `dotfiles` repository, create the following folders
+   - `vim` - terminal editor
+   - `zsh` - bash alternative
+   - `alacritty` - Hardware accelerated terminal emulator
 1. Create a new file inside `./vim` called `vimrc`
 1. Create a new file inside `./zsh` called `zshrc`
+1. Create a new file inside `./alacritty` called `alacritty.yml` with the following content
+   ```yml
+   shell:
+     program: /bin/zsh
+     args:
+       - --login
+   ```
 1. Create a new file inside `./meta/configs` called `vim.yaml` (must be `.yaml`, not `.yml`) and add the following content
    ```yml
    - link:
