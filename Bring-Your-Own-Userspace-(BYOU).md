@@ -29,6 +29,12 @@ We achieve a lot of great benefits from this approach:
    - [Dependency Installation](#dependency-installation)
       - [Automated zsh, vim, and tmux plugin installations](#automated-zsh-vim-and-tmux-plugin-installations)
    - [`Dockerfile` End](#dockerfile-end)
+- [Container Host Configuration](#container-host-configuration)
+   - [Shims](#shims)
+      - [Dotfile Shim](#dotfile-shim)
+      - [Bash Shims](#bash-shims)
+   - [MacOS](#macos)
+   - [Ubuntu Desktop](#ubuntu-desktop)
 
 <!-- /TOC -->
 
@@ -336,4 +342,82 @@ Lastly, we'll add an empty `CMD` command
 
 CMD []
 ```
+
+## Container Host Configuration
+Now that we have created our docker container, it is time to configure the host from which we will actually use the container. For the sake of this tutorial, we will cover MacOS and Ubuntu Desktop host configuration.
+We will be installing [Alacritty](https://github.com/alacritty/alacritty) (cross-platform terminal emulator) on the host systems and setting up shims to help us use the container we created.
+
+### Shims
+We will be using shims in two forms to help us create a seamless experience between the container and the container host.
+
+#### Dotfile Shim
+Our dotfile shims will create symlinks between our container host and our `dotfiles` submodule inside our `userspace` repository.
+
+Create a file in the folder `./meta/configs` called `host-dotfiles.yaml` with the following content:
+```yaml
+- shell:
+  - [ cd meta/dotfiles && ./install-standalone alacritty, Configuring host dotfiles... ]
+```
+
+#### Bash Shims
+We will use bash shims to allow us to invoke programs from within the container as if they were binaries on the host machine.
+
+1. From the root of your `userspace` repository, create a folder called `shims`
+1. Create file in `./shims` called `shim.sh` with the following content:
+   ```bash
+   #!/bin/bash
+
+   sudo docker run -it --rm \
+     -w "$HOME" \
+     -v "$HOME/.userspace":/userspace \
+     -v $PWD:/cwd \
+     -v $HOME/.config:/config:rw \
+     -v /var/run/docker.sock:/var/run/docker.sock \
+     -u `id -u` \
+     <Docker Hub Username>/userspace:latest "$@"
+   ```
+   - The last volume mapping allows you to use `sudo docker` from within the container and interact with the host docker socket
+   - If you want `ssh-agent` and `gpg-agent` passthrough use this content instead
+     ```bash
+     #!/bin/bash
+
+     eval $(which ssh-agent)
+     export GPG_TTY=$TTY
+     export SSH_AUTH_SOCK=$(gpgconf --list-dirs agent-ssh-socket)
+     echo UPDATESTARTUPTTY | gpg-connect-agent > /dev/null
+     gpgconf --launch gpg-agent
+
+     sudo docker run -it --rm \
+       -v "$HOME/Documents:/Documents" \
+       -w "$HOME" \
+       -v "$HOME/.dotfiles":/dotfiles \
+       -v $PWD:/cwd \
+       -v $HOME/.config:/config:rw \
+       -v /var/run/docker.sock:/var/run/docker.sock \
+       -v ${HOME}/.gnupg/:/.gnupg/:ro \
+       -v /run/user/$(id -u)/:/run/user/$(id -u)/:ro \
+       -v $SSH_AUTH_SOCK:$SSH_AUTH_SOCK \
+       -e SSH_AUTH_SOCK=$SSH_AUTH_SOCK \
+       -u `id -u` \
+       <Docker Hub Username>/userspace:latest "$@"
+     ```
+1. Create a file in `./shims` called `zsh.sh` with the following content:
+   ```bash
+   #!/bin/bash
+
+   shim zsh "$@"
+   ```
+1. Create a file in `./meta/configs` called `shims.yaml` with the following content:
+   ```yaml
+   - link:
+       /usr/bin/zsh: shims/zsh.sh
+       /usr/bin/shim: shims/shim.sh
+   ```
+
+Since our `dotfiles/alacritty/alacritty.yml` file is configure to use `zsh` when started, it will actually invoke the symlink shim we just created.
+Once we have started alacritty, we will be connecte to a terminal inside the container. From there, invoke commands normally.
+
+### MacOS
+
+### Ubuntu Desktop
 
