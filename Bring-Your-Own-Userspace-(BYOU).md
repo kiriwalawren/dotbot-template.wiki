@@ -56,7 +56,7 @@ We achieve a lot of great benefits from this approach:
 1. Remove the existing files from `./meta/profiles` and `./meta/configs`
 
 ## Configuring the Build
-The first thing we are going to do is configure a build process using [GitHub Actions](https://github.com/features/actions)
+The first thing we are going to do is configure a build process using [GitHub Actions](https://github.com/features/actions).
 This is a longer tutorial, and we want to make sure that we are building successfully as we mosey along.
 
 ### Primary GitHub Actions Workflow
