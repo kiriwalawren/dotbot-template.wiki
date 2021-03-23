@@ -430,8 +430,8 @@ We will use bash shims to allow us to invoke programs from within the container 
        /usr/bin/shim: shims/shim.sh
    ```
 
-Since our `dotfiles/alacritty/alacritty.yml` file is configure to use `zsh` when started, it will actually invoke the symlink shim we just created.
-Once we have started alacritty, we will be connecte to a terminal inside the container. From there, invoke commands normally.
+Since our `dotfiles/alacritty/alacritty.yml` file is configured to use `zsh` when started, it will actually invoke the symlink shim we just created.
+Once we have started alacritty, we will be connected to a terminal inside the container. From there, invoke commands normally.
 
 ### MacOS
 MacOS configuration is pretty simple.
