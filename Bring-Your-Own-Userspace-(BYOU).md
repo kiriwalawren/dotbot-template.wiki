@@ -1,4 +1,4 @@
-This tutorial will help you get started with using the dotbot-template to create a quickly replicatable userspace. This tutorial assumes you have already followed the [Dotfiles Repository](./Dotfiles-Repository) tutorial.
+This tutorial will help you get started with using the dotbot-template to create a quickly replicatable userspace. This tutorial assumes you have already followed the [Dotfiles Repository](./Dotfiles-Repository) tutorial or already have a `Dotbot` based repository.
 
 The name of the game here is to use a docker container to house 90%-95% of our userspace dependencies and [Dotbot](https://github.com/anishathalye/dotbot) to configure the container host machine to use the container like a binary.
 
