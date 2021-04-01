@@ -13,29 +13,30 @@ We achieve a lot of great benefits from this approach:
   - Except for a few things, we don't need to maintain userspace dependency installation across multiple operating systems
 
 ## Table of Contents
+
 <!-- TOC GFM -->
 
 - [Requirements](#requirements)
 - [Getting Started](#getting-started)
 - [Configuring the Build](#configuring-the-build)
-   - [Primary GitHub Actions Workflow](#primary-github-actions-workflow)
-      - [Adding secrets to the `userspace` repository](#adding-secrets-to-the-userspace-repository)
-      - [On changes made in Personal Dotfiles Repo (Optional)](#on-changes-made-in-personal-dotfiles-repo-optional)
-   - [Building On PR Creation (Optional)](#building-on-pr-creation-optional)
+  - [Primary GitHub Actions Workflow](#primary-github-actions-workflow)
+    - [Adding secrets to the `userspace` repository](#adding-secrets-to-the-userspace-repository)
+    - [On changes made in Personal Dotfiles Repo (Optional)](#on-changes-made-in-personal-dotfiles-repo-optional)
+  - [Building On PR Creation (Optional)](#building-on-pr-creation-optional)
 - [Creating the `Dockerfile`](#creating-the-dockerfile)
-   - [Setup](#setup)
-   - [Package Installation](#package-installation)
-   - [User Configuration](#user-configuration)
-   - [Dependency Installation](#dependency-installation)
-      - [Automated zsh, vim, and tmux plugin installations](#automated-zsh-vim-and-tmux-plugin-installations)
-   - [`Dockerfile` End](#dockerfile-end)
+  - [Setup](#setup)
+  - [Package Installation](#package-installation)
+  - [User Configuration](#user-configuration)
+  - [Dependency Installation](#dependency-installation)
+    - [Automated zsh, vim, and tmux plugin installations](#automated-zsh-vim-and-tmux-plugin-installations)
+  - [`Dockerfile` End](#dockerfile-end)
 - [Container Host Configuration](#container-host-configuration)
-   - [Download Docker Container](#download-docker-container)
-   - [Shims](#shims)
-      - [Dotfile Shim](#dotfile-shim)
-      - [Bash Shims](#bash-shims)
-   - [MacOS](#macos)
-   - [Ubuntu Desktop](#ubuntu-desktop)
+  - [Download Docker Container](#download-docker-container)
+  - [Shims](#shims)
+    - [Dotfile Shim](#dotfile-shim)
+    - [Bash Shims](#bash-shims)
+  - [MacOS](#macos)
+  - [Ubuntu Desktop](#ubuntu-desktop)
 - [Resources](#resources)
 
 <!-- /TOC -->
@@ -49,11 +50,21 @@ We achieve a lot of great benefits from this approach:
 1. Click on the green `Use this template` button
    - This will take you to the `Create a new repository` screen
 1. Name your repository `userspace`
+1. Check the box that reads "Include all branches"
 1. Click on the green `Create repository from template` button
 1. Clone your new `userspace` repository locally
-1. From a terminal at the root of your `userspace` repository, run `git submodule add https://github.com/OWNER/dotfiles meta/dotfiles`
-1. Update the `DOTBOT_DIR` line in [./install-profile](https://github.com/ecarlson94/dotbot-template/blob/main/install-profile#L12) and [./install-standalone](https://github.com/ecarlson94/dotbot-template/blob/main/install-standalone#L12) to `DOTBOT_DIR="dotfiles/meta/dotbot"`
+1. From a terminal at the root of your `userspace` repository, run the following commands:
+   - `git fetch origin userspace`
+   - `git checkout userspace`
+   - `git submodule add https://github.com/OWNER/dotfiles meta/dotfiles`
+   - `git add -A`
+   - `git commit -m "add dotfiles submodule"`
+   - `git branch -D main`
+   - `git checkout -b main`
+   - `git push -f origin main`
+   - `git push -f origin :userspace`
 1. Remove the existing files from `./meta/profiles` and `./meta/configs`
+1. Commit and push your changes
 
 ## Configuring the Build
 The first thing we are going to do is configure a build process using [GitHub Actions](https://github.com/features/actions).

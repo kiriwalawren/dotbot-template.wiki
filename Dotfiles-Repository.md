@@ -18,7 +18,6 @@ This tutorial will only cover dotfiles and symlink management. For userspace dep
 1. Name your repository `dotfiles`
 1. Click on the green `Create repository from template` button
 1. Clone your new `dotfiles` repository locally
-1. From a terminal at the root of your `dotfiles` repository, run `git submodule add https://github.com/anishathalye/dotbot meta/dotbot`
 1. Remove the existing files from `./meta/profiles` and `./meta/configs`
 
 ## Making it Your Own
