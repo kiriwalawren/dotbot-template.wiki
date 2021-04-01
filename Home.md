@@ -8,5 +8,7 @@ Welcome to the dotbot-template wiki! This wiki contains a few getting started tu
 For full end-to-end examples of these tutorials, review the following repositories
 - `Dotfiles Repository` - [ecarlson94/dotfiles](https://github.com/ecarlson94/dotfiles)
 - `BYOU` - [ecarlson94/dev-container](https://github.com/ecarlson94/dev-container)
+
+### Additional Resources
 - [`Dotbot Directives`](https://github.com/anishathalye/dotbot#directives)
 
