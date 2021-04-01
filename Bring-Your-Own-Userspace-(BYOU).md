@@ -268,6 +268,10 @@ RUN \
     apk upgrade --no-cache && \
     apk add --update --no-cache \
         sudo \
+        autoconf \
+        automake \
+        libtool \
+        nasm \
         ncurses \
         ca-certificates \
         libressl \
