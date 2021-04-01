@@ -74,6 +74,5 @@ Your done! Don't forget to update your `README.md`, commit your changes, and pus
 With this setup, you can have a new machine entirely configured in as little as 5 minutes! And it is friendly for multi-OS users!
 
 ## Resources
-For full end-to-end examples of these tutorials, review the following repositories
 - `Dotfiles Repository` - [ecarlson94/dotfiles](https://github.com/ecarlson94/dotfiles)
 - [`Dotbot Directives`](https://github.com/anishathalye/dotbot#directives)
