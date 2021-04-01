@@ -520,7 +520,6 @@ Ubuntu Desktop configuration is a bit more involved. However, it is a lot less c
 1. Start `Alacritty`
 
 ## Resources
-For full end-to-end examples of these tutorials, review the following repositories
 - `Dotfiles Repository` - [ecarlson94/dotfiles](https://github.com/ecarlson94/dotfiles)
 - `BYOU` - [ecarlson94/dev-container](https://github.com/ecarlson94/dev-container)
 - [`Dotbot Directives`](https://github.com/anishathalye/dotbot#directives)
