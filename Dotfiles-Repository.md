@@ -30,24 +30,24 @@ A good practice from an organizational standpoint is to create a separate folder
    - `alacritty` - Hardware accelerated terminal emulator
 1. Create a new file inside `./vim` called `vimrc`
 1. Create a new file inside `./zsh` called `zshrc`
-1. Create a new file inside `./alacritty` called `alacritty.yml` with the following content
+1. Create a new file inside `./alacritty` called `alacritty.yml` with the following content:
    ```yml
    shell:
      program: /bin/zsh
      args:
        - --login
    ```
-1. Create a new file inside `./meta/configs` called `vim.yaml` (must be `.yaml`, not `.yml`) and add the following content
+1. Create a new file inside `./meta/configs` called `vim.yaml` (must be `.yaml`, not `.yml`) with the following content:
    ```yml
    - link:
      $HOME/.vimrc: vim/vimrc
    ```
-1. Create a new file inside `./meta/configs` called `zsh.yaml` (must be `.yaml`, not `.yml`) and add the following content
+1. Create a new file inside `./meta/configs` called `zsh.yaml` (must be `.yaml`, not `.yml`) with the following content:
    ```yml
    - link:
      $HOME/.zshrc: zsh/zshrc
    ```
-1. Create a new file inside `./meta/configs` called `zsh.yaml` (must be `.yaml`, not `.yml`) and add the following content
+1. Create a new file inside `./meta/configs` called `zsh.yaml` (must be `.yaml`, not `.yml`) with the following content:
    ```yml
    - link:
      $HOME/.config: alacritty
@@ -55,7 +55,7 @@ A good practice from an organizational standpoint is to create a separate folder
 1. From a terminal at the root of your `dotfiles` repository, run `./install-standalone vim zsh`
 
 If you want to use this configuration as part of a machine specific setup, follow these steps:
-1. Create a new file in `./meta/profiles` called `default` and add the following content
+1. Create a new file in `./meta/profiles` called `default` with the following content:
    ```
    vim
    zsh
