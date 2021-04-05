@@ -312,6 +312,7 @@ RUN \
     # cd /home/${user}/.dotfiles && \
     # git remote set-url origin git@${vcsprovider}:${vcsowner}/${dotfiles}
 ```
+:warning: `gpg-agent` and `ssh-agent` passthrough is still a work in progress. May not work as intended. :warning:
 
 ### Dependency Installation
 Our next section will be run as the new user we just created and will contain things we want to install that wouldn't or can't be installed with a package manager.
@@ -432,6 +433,7 @@ We will use bash shims to allow us to invoke programs from within the container 
        -u `id -u` \
        <Docker Hub Username>/userspace:latest "$@"
      ```
+     - :warning: `gpg-agent` and `ssh-agent` passthrough is still a work in progress. May not work as intended. :warning:
 1. Create a file in `./shims` called `zsh.sh` with the following content:
    ```bash
    #!/bin/bash
