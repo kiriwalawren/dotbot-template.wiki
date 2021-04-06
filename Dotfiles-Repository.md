@@ -47,10 +47,10 @@ A good practice from an organizational standpoint is to create a separate folder
    - link:
      $HOME/.zshrc: zsh/zshrc
    ```
-1. Create a new file inside `./meta/configs` called `zsh.yaml` (must be `.yaml`, not `.yml`) with the following content:
+1. Create a new file inside `./meta/configs` called `alacritty.yaml` (must be `.yaml`, not `.yml`) with the following content:
    ```yml
    - link:
-     $HOME/.config: alacritty
+     $HOME/.config/alacritty: alacritty
    ```
 1. From a terminal at the root of your `dotfiles` repository, run `./install-standalone vim zsh`
 
