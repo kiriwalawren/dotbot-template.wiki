@@ -238,11 +238,11 @@ FROM alpine:latest
 MAINTAINER <FirstName> <LastName>
 LABEL maintainer "<FirstName> <LastName> <<email@mail.com>>"
 ```
-Be sure to replace any thing angle brackets (one pair should stay for email).
+Be sure to replace anything in angle brackets (one pair should stay for email).
 
 _Pro Tip:_ If you plan to use `tmuxinator`, use `FROM ruby:alpine` instead
 
-Second, we are going to define several variables and set our user to root for preceding commands. Add the following to your `Dockerfile`
+Second, we are going to define several variables and set our user to root for the next commands. Add the following to your `Dockerfile`
 ```dockerfile
 
 ARG user=<pick a username>
