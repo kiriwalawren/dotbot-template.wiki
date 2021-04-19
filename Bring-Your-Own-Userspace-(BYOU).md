@@ -538,5 +538,5 @@ Ubuntu Desktop configuration is a bit more involved. However, it is a lot less c
 
 ## Resources
 - `Dotfiles Repository` - [ecarlson94/dotfiles](https://github.com/ecarlson94/dotfiles)
-- `BYOU` - [ecarlson94/dev-container](https://github.com/ecarlson94/dev-container)
+- `BYOU` - [ecarlson94/userspace](https://github.com/ecarlson94/userspace)
 - [`Dotbot Directives`](https://github.com/anishathalye/dotbot#directives)
