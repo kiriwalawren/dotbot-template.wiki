@@ -7,7 +7,7 @@ We can also use Dotbot to install any necessary GUI applications on the host for
 We achieve a lot of great benefits from this approach:
 - Minimal dependency installation on host
 - Incredibly fast uptime on new machine
-  - This is because most userspace dependency installation occurs in a build process and we publish our docker image to [Docker Hub](https://hub.docker.com)
+  - This is because most userspace dependency installation occurs in a build process and we publish our docker image to [GitHub Container Registry](https://docs.github.com/en/packages/guides/about-github-container-registry)
 - Multi-OS Friendly
   - Most of our userspace dependency management is moved to alpine linux
   - Except for a few things, we don't need to maintain userspace dependency installation across multiple operating systems
@@ -23,6 +23,7 @@ We achieve a lot of great benefits from this approach:
     - [Adding secrets to the `userspace` repository](#adding-secrets-to-the-userspace-repository)
     - [On changes made in Personal Dotfiles Repo (Optional)](#on-changes-made-in-personal-dotfiles-repo-optional)
   - [Building On PR Creation (Optional)](#building-on-pr-creation-optional)
+  - [Modifying Package Visibility](#modifying-package-visibility)
 - [Creating the `Dockerfile`](#creating-the-dockerfile)
   - [Setup](#setup)
   - [Package Installation](#package-installation)
@@ -43,7 +44,10 @@ We achieve a lot of great benefits from this approach:
 
 ## Requirements
 - [Personal Dotfiles Repository](./Dotfiles-Repository)
-- [Docker Hub Account](https://hub.docker.com)
+- A new [GitHub PAT](https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token) for the GitHub Container Registry with the following permissions:
+  - `write:packages`
+  - `read:packages`
+  - `delete:packages`
 
 ## Getting Started
 1. Navigate to [dotbot-template](https://github.com/ecarlson94/dotbot-template) in your browser
@@ -88,6 +92,7 @@ on:
 
 Secondly, we need to define our job for this workflow. Our job will consist of four setup steps, and a final build and push step:
 1. Checkout the repo
+1. Generate docker tag metadata
 1. Setup QEMU
 1. Setup Docker Buildx
 1. Login to Docker Hub
@@ -97,14 +102,19 @@ Add the following lines to your `publish-docker-image.yml` file:
 
 jobs:
   push_to_registry:
-    environment: prod
     name: Push docker image to container registry
     runs-on: ubuntu-latest
     steps:
       - name: Checkout the repo
         uses: actions/checkout@v2
+
+      - name: Docker meta
+        id: meta
+        uses: crazy-max/ghaction-docker-meta@v2
         with:
-          ref: 'main'
+          # list of Docker images to use as base name for tags
+          images: |
+            ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v1
       - name: Set up Docker Buildx
@@ -113,8 +123,8 @@ jobs:
       - name: Login to Docker Hub
         uses: docker/login-action@v1
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.CONTAINER_REGISTRY_PAT }}
 
       - name: Build and push
         uses: docker/build-push-action@v2
@@ -122,42 +132,78 @@ jobs:
           context: .
           platforms: linux/amd64
           push: true
-          tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/userspace:${{ secrets.DOCKER_TAG }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.output.labels }}
 
 ```
 
 #### Adding secrets to the `userspace` repository
-Now we need to add some secrets to our repository for the variable interpolation in our workflow file (`${{ secrets.DOCKERHUB_TOKEN }}`, etc).
+Now we need to add some secrets to our repository for the variable interpolation in our workflow file (`${{ secrets.CONTAINER_REGISTRY_PAT }}`, etc).
 
-1. Create a `New Access Token` on your [Docker Hub Account](https://hub.docker.com/settings/security)
 1. Navigate to your `userspace` repository in your browser
-1. Navigate to `Settings -> Environments`
-1. Click on the `New environment` button
-1. Name the environment `prod` and click `Configure environment`
-1. On the new page, add the following secrets using the `Add Secret` link at the bottom of the page
-   - `DOCKER_TAG` - `latest`
 1. Navigate to `Settings -> Secrets` and add the following secrets using the `New repository secret` button
-   - `DOCKER_TAG` - `dev`
-   - `DOCKERHUB_TOKEN` - Token acquired from Step 1
-   - `DOCKERHUB_USERNAME` - Your [Docker Hub](https://hub.docker.com/) username
+   - `CONTAINER_REGISTRY_PAT` - The new PAT acquired from the [Requirements](#requirements)
 
 #### On changes made in Personal Dotfiles Repo (Optional)
 We can also trigger our container to build on changes made to our personal dotfiles repo by following these steps:
 
-1. Modify the `on:` declaration of `./github/workflow/publish-docker-image.yml` to look like the following
-   ```yml
-   ...
+1. Modify your `./github/workflow/publish-docker-image.yml` with the following changes
+   ```diff
+   name: Publish Docker Image
    on:
+   +  repository_dispatch:
+   +    types:
+   +      - build_userspace
      push:
        branches:
-         -main
-     repository_dispatch:
-       types:
-         - build_userspace
+         - main
 
-   ...
+   jobs:
+     push_to_registry:
+       name: Push Docker image to container registry
+       runs-on: ubuntu-latest
+       steps:
+   +      - uses: haya14busa/action-cond@v1
+   +        id: branch
+   +        with:
+   +          cond: ${{ github.event.client_payload.branch == null }}
+   +          if_true: ''
+   +          if_false: ${{ github.event.client_payload.branch }}
+   +
+         - name: Checkout the repo
+           uses: actions/checkout@v2
+   +        with:
+   +          ref: ${{ steps.branch.outputs.value }}
+
+         - name: Docker meta
+           id: meta
+           uses: crazy-max/ghaction-docker-meta@v2
+           with:
+             # list of Docker images to use as base name for tags
+             images: |
+               ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}
+         - name: Set up QEMU
+           uses: docker/setup-qemu-action@v1
+         - name: Set up Docker Buildx
+           uses: docker/setup-buildx-action@v1
+
+         - name: Login to GitHub Container Registry
+           uses: docker/login-action@v1
+           with:
+             registry: ghcr.io
+             username: ${{ github.repository_owner }}
+             password: ${{ secrets.CONTAINER_REGISTRY_PAT }}
+
+         - name: Build and push
+           uses: docker/build-push-action@v2
+           with:
+             context: .
+             platforms: linux/amd64
+             push: true
+             tags: ${{ steps.meta.outputs.tags }}
+             labels: ${{ steps.meta.output.labels }}
    ```
+1. Add dynamic
 1. Create a new [GitHub PAT](https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token) with the following permissions:
    - `repo` - Full control of private repositories
 1. Navigate to your personal dotfiles repository in your browser
@@ -178,54 +224,44 @@ We can also trigger our container to build on changes made to our personal dotfi
      trigger_container_build:
        name: Trigger Userspace Container Build
        runs-on: ubuntu-latest
-       steps:
-         - name: Trigger Userspace Container Build
-           run: |
-             curl -XPOST -u "${{ secrets.PAT_USERNAME}}:${{secrets.PAT_TOKEN}}" -H "Accept: application/vnd.github.everest-preview+json" -H "Content-Type: application/json" https://api.github.com/repos/ecarlson94/dev-container/dispatches --data '{"event_type": "build_userspace_container"}'
+     steps:
+       - name: Trigger BYOB Container Build
+         uses: peter-evans/repository-dispatch@v1
+         with:
+           token: ${{ secrets.PAT_TOKEN }}
+           repository: ${{ secrets.PAT_USERNAME }}/userspace
+           event-type: build_userspace
+           client-payload: '{"branch": "main"}'
 
    ```
 
 This will trigger a userspace container build everytime you push a change to the `main` branch of your `dotfiles` repository.
 
 ### Building On PR Creation (Optional)
-If you would like your build to trigger when a PR is created, create a file in `./.github/workflows` called `publish-docker-image-development.yml` with the following content:
-```yml
-name: Publish Docker Image (Development)
-on:
-  pull_request:
-    branches:
-      - main
 
-jobs:
-  push_to_registry_dev:
-    name: Push Docker image to container registry
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout the repo
-        uses: actions/checkout@v2
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v1
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v1
+1. Modify the `on:` declaration of `./github/workflow/publish-docker-image.yml` to include the following changes
+   ```diff
+   ...
+   on:
+     push:
+       branches:
+         - main
+     repository_dispatch:
+       types:
+         - build_userspace
+   +  pull_request:
+   +    branches:
+   +      - main
+   ...
+   ```
 
-      - name: Login to Docker Hub
-        uses: docker/login-action@v1
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+This will build and publish a new image with the `pr-#` tag whenever a PR is created against the `main` branch.
 
-      - name: Build and push
-        uses: docker/build-push-action@v2
-        with:
-          context: .
-          platforms: linux/amd64
-          push: true
-          tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/userspace:${{ secrets.DOCKER_TAG }}
+### Modifying Package Visibility
+:warning:This is required to access your container without authentication/authorization.:warning:
 
-```
+After your first package has been created, change the visibility of your package to public within the settings of your package (https://github.com/users/<owner\>/packages/container/userspace/settings)
 
-This will build and publish a new image with the `dev` tag whenever a PR is created against the `main` branch.
 
 ## Creating the `Dockerfile`
 Now that we have created our build process, we'll create our Dockerfile. Our `Dockerfile` will be where we house our userspace dependencies.
@@ -237,6 +273,7 @@ First, we need to define our image base. To do that, add the following lines to 
 FROM alpine:latest
 MAINTAINER <FirstName> <LastName>
 LABEL maintainer "<FirstName> <LastName> <<email@mail.com>>"
+LABEL org.opencontainers.image.source https://github.com/<owner>/<userSpaceRepoName>
 ```
 Be sure to replace anything in angle brackets (one pair should stay for email).
 
@@ -405,9 +442,9 @@ We will use bash shims to allow us to invoke programs from within the container 
      -v $HOME/.config:/config:rw \
      -v /var/run/docker.sock:/var/run/docker.sock \
      -u `id -u` \
-     <Docker Hub Username>/userspace:latest "$@"
+     ghcr.io/<owner>/userspace:main "$@"
    ```
-   - Be sure to replace `<Docker Hub Username>`
+   - Be sure to replace `<owner>` with the owner of the userspace repo (e.g. your GitHub username)
    - The last volume mapping allows you to use `sudo docker` from within the container and interact with the host docker socket
    - If you want `ssh-agent` and `gpg-agent` passthrough use this content instead:
      ```bash
@@ -431,7 +468,7 @@ We will use bash shims to allow us to invoke programs from within the container 
        -v $SSH_AUTH_SOCK:$SSH_AUTH_SOCK \
        -e SSH_AUTH_SOCK=$SSH_AUTH_SOCK \
        -u `id -u` \
-       <Docker Hub Username>/userspace:latest "$@"
+       ghcr.io/<owner>/userspace:main "$@"
      ```
      - :warning: `gpg-agent` and `ssh-agent` passthrough is still a work in progress. May not work as intended. :warning:
 1. Create a file in `./shims` called `zsh.sh` with the following content:
