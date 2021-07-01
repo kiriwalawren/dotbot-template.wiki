@@ -20,7 +20,6 @@ We achieve a lot of great benefits from this approach:
 - [Getting Started](#getting-started)
 - [Configuring the Build](#configuring-the-build)
   - [Primary GitHub Actions Workflow](#primary-github-actions-workflow)
-    - [Adding secrets to the `userspace` repository](#adding-secrets-to-the-userspace-repository)
     - [On changes made in Personal Dotfiles Repo (Optional)](#on-changes-made-in-personal-dotfiles-repo-optional)
   - [Building On PR Creation (Optional)](#building-on-pr-creation-optional)
   - [Modifying Package Visibility](#modifying-package-visibility)
@@ -44,10 +43,6 @@ We achieve a lot of great benefits from this approach:
 
 ## Requirements
 - [Personal Dotfiles Repository](./Dotfiles-Repository)
-- A new [GitHub PAT](https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token) for the GitHub Container Registry with the following permissions:
-  - `write:packages`
-  - `read:packages`
-  - `delete:packages`
 
 ## Getting Started
 1. Navigate to [dotbot-template](https://github.com/ecarlson94/dotbot-template) in your browser
@@ -124,7 +119,7 @@ jobs:
         uses: docker/login-action@v1
         with:
           username: ${{ github.repository_owner }}
-          password: ${{ secrets.CONTAINER_REGISTRY_PAT }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push
         uses: docker/build-push-action@v2
@@ -136,13 +131,6 @@ jobs:
           labels: ${{ steps.meta.output.labels }}
 
 ```
-
-#### Adding secrets to the `userspace` repository
-Now we need to add some secrets to our repository for the variable interpolation in our workflow file (`${{ secrets.CONTAINER_REGISTRY_PAT }}`, etc).
-
-1. Navigate to your `userspace` repository in your browser
-1. Navigate to `Settings -> Secrets` and add the following secrets using the `New repository secret` button
-   - `CONTAINER_REGISTRY_PAT` - The new PAT acquired from the [Requirements](#requirements)
 
 #### On changes made in Personal Dotfiles Repo (Optional)
 We can also trigger our container to build on changes made to our personal dotfiles repo by following these steps:
