@@ -128,7 +128,6 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.output.labels }}
 
 ```
 
@@ -189,7 +188,6 @@ We can also trigger our container to build on changes made to our personal dotfi
              platforms: linux/amd64
              push: true
              tags: ${{ steps.meta.outputs.tags }}
-             labels: ${{ steps.meta.output.labels }}
    ```
 1. Add dynamic
 1. Create a new [GitHub PAT](https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token) with the following permissions:
