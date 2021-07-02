@@ -189,7 +189,6 @@ We can also trigger our container to build on changes made to our personal dotfi
              push: true
              tags: ${{ steps.meta.outputs.tags }}
    ```
-1. Add dynamic
 1. Create a new [GitHub PAT](https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token) with the following permissions:
    - `repo` - Full control of private repositories
 1. Navigate to your personal dotfiles repository in your browser
