@@ -430,6 +430,7 @@ We will use bash shims to allow us to invoke programs from within the container 
      -v $HOME/.config:/config:rw \
      -v /var/run/docker.sock:/var/run/docker.sock \
      -u `id -u` \
+     --network host \
      ghcr.io/<owner>/userspace:main "$@"
    ```
    - Be sure to replace `<owner>` with the owner of the userspace repo (e.g. your GitHub username)
@@ -456,6 +457,7 @@ We will use bash shims to allow us to invoke programs from within the container 
        -v $SSH_AUTH_SOCK:$SSH_AUTH_SOCK \
        -e SSH_AUTH_SOCK=$SSH_AUTH_SOCK \
        -u `id -u` \
+       --network host \
        ghcr.io/<owner>/userspace:main "$@"
      ```
      - :warning: `gpg-agent` and `ssh-agent` passthrough is still a work in progress. May not work as intended. :warning:
