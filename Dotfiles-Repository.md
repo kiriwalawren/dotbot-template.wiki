@@ -33,7 +33,7 @@ A good practice from an organizational standpoint is to create a separate folder
 1. Create a new file inside `./alacritty` called `alacritty.yml` with the following content:
    ```yml
    shell:
-     program: /bin/zsh
+     program: /usr/bin/local/zsh
      args:
        - --login
    ```
