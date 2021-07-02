@@ -467,8 +467,8 @@ We will use bash shims to allow us to invoke programs from within the container 
 1. Create a file in `./meta/configs` called `shims.yaml` with the following content:
    ```yaml
    - link:
-       /usr/bin/zsh: shims/zsh.sh
-       /usr/bin/shim: shims/shim.sh
+       /usr/bin/local/zsh: shims/zsh.sh
+       /usr/bin/local/shim: shims/shim.sh
    ```
 
 Since our `dotfiles/alacritty/alacritty.yml` file is configured to use `zsh` when started, it will actually invoke the symlink shim we just created.
