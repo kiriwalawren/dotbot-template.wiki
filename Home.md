@@ -14,7 +14,7 @@ This tutorial will help you get started with using the dotbot-template to create
 1. Click on the `Use this template` button
    - This will take you to the `Create a new repository` screen
 1. Name your repository `dotfiles`
-1. Click on the green `Create repository from template` button
+1. Click on the `Create repository from template` button
 1. Clone your new `dotfiles` repository locally
 1. Remove the existing files from `./meta/profiles` and `./meta/configs`
 
