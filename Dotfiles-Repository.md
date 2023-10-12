@@ -1,5 +1,4 @@
 This tutorial will help you get started with using the dotbot-template to create a personal dotfiles repository backed by [Dotbot](https://github.com/anishathalye/dotbot).
-This tutorial will only cover dotfiles and symlink management. For userspace dependency management, see [Bring Your Own Userspace (BYOU)](./Bring-Your-Own-Userspace-(BYOU))
 
 ## Table of Contents
 <!-- TOC GFM -->
@@ -66,11 +65,6 @@ If you want to use this configuration as part of a machine specific setup, follo
 1. From a terminal at the root of your `dotfiles` repository, run `./install-profile default`
 
 Your done! Don't forget to update your `README.md`, commit your changes, and push them up!
-
-## What now?
-"This is cool and all, but it doesn't automate enough", you say? Head over to [Bring Your Own Userspace (BYOU)](./Bring-Your-Own-Userspace-(BYOU)) to learn how to configure your entire userspace dependencies installation.
-
-With this setup, you can have a new machine entirely configured in as little as 5 minutes! And it is friendly for multi-OS users!
 
 ## Resources
 - `Dotfiles Repository` - [ecarlson94/dotfiles](https://github.com/ecarlson94/dotfiles)
