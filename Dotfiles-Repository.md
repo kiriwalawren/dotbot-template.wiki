@@ -5,7 +5,6 @@ This tutorial will help you get started with using the dotbot-template to create
 
 - [Getting Started](#getting-started)
 - [Making it Your Own](#making-it-your-own)
-- [What now?](#what-now)
 - [Resources](#resources)
 
 <!-- /TOC -->
