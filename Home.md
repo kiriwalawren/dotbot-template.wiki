@@ -59,7 +59,6 @@ If you want to use this configuration as part of a machine specific setup, follo
    zsh
    ```
    - If you want to run a config as a sudoer, add `-sudo` to the config (`vim-sudo` instead of `vim`)
-     - This is more relevant when building a [BYOU](./Bring-Your-Own-Userspace-(BYOU))
    - You can add as many configs here as you like (config name without the `.yaml`)
 1. From a terminal at the root of your `dotfiles` repository, run `./install-profile default`
 
