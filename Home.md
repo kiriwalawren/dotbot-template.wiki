@@ -1,14 +1,70 @@
-Welcome to the dotbot-template wiki! This wiki contains a few getting started tutorials for using [Dotbot](https://github.com/anishathalye/dotbot) under different scenarios.
+This tutorial will help you get started with using the dotbot-template to create a personal dotfiles repository backed by [Dotbot](https://github.com/anishathalye/dotbot).
 
-## Tutorials
-- [Dotfiles Repository](./Dotfiles-Repository) - A tutorial for setting up a dotfiles repository (does not include userspace dependency installation)
-- [Bring Your Own Userspace (BYOU)](./Bring-Your-Own-Userspace-(BYOU)) - A tutorial for containerizing your dotfiles and userspace dependencies and automating container host dependency installation
+## Table of Contents
+<!-- TOC GFM -->
+
+- [Getting Started](#getting-started)
+- [Making it Your Own](#making-it-your-own)
+- [Resources](#resources)
+
+<!-- /TOC -->
+
+## Getting Started
+1. Navigate to [dotbot-template](https://github.com/ecarlson94/dotbot-template) in your browser
+1. Click on the green `Use this template` button
+   - This will take you to the `Create a new repository` screen
+1. Name your repository `dotfiles`
+1. Click on the green `Create repository from template` button
+1. Clone your new `dotfiles` repository locally
+1. Remove the existing files from `./meta/profiles` and `./meta/configs`
+
+## Making it Your Own
+Now it is time for the fun part. We will add our first dotfile configuration. This tutorial will use `vim`, `zsh`, and `alacritty` as our first dotfiles.
+A good practice from an organizational standpoint is to create a separate folder at the root of our `dotfiles` repository for each program we want to manage dotfiles.
+
+1. At the root of your `dotfiles` repository, create the following folders
+   - `vim` - terminal editor
+   - `zsh` - bash alternative
+   - `alacritty` - Hardware accelerated terminal emulator
+1. Create a new file inside `./vim` called `vimrc`
+1. Create a new file inside `./zsh` called `zshrc`
+1. Create a new file inside `./alacritty` called `alacritty.yml` with the following content:
+   ```yml
+   shell:
+     program: /usr/bin/local/zsh
+     args:
+       - --login
+   ```
+1. Create a new file inside `./meta/configs` called `vim.yaml` (must be `.yaml`, not `.yml`) with the following content:
+   ```yml
+   - link:
+     $HOME/.vimrc: vim/vimrc
+   ```
+1. Create a new file inside `./meta/configs` called `zsh.yaml` (must be `.yaml`, not `.yml`) with the following content:
+   ```yml
+   - link:
+     $HOME/.zshrc: zsh/zshrc
+   ```
+1. Create a new file inside `./meta/configs` called `alacritty.yaml` (must be `.yaml`, not `.yml`) with the following content:
+   ```yml
+   - link:
+     $HOME/.config/alacritty: alacritty
+   ```
+1. From a terminal at the root of your `dotfiles` repository, run `./install-standalone vim zsh`
+
+If you want to use this configuration as part of a machine specific setup, follow these steps:
+1. Create a new file in `./meta/profiles` called `default` with the following content:
+   ```
+   vim
+   zsh
+   ```
+   - If you want to run a config as a sudoer, add `-sudo` to the config (`vim-sudo` instead of `vim`)
+     - This is more relevant when building a [BYOU](./Bring-Your-Own-Userspace-(BYOU))
+   - You can add as many configs here as you like (config name without the `.yaml`)
+1. From a terminal at the root of your `dotfiles` repository, run `./install-profile default`
+
+Your done! Don't forget to update your `README.md`, commit your changes, and push them up!
 
 ## Resources
-For full end-to-end examples of these tutorials, review the following repositories
 - `Dotfiles Repository` - [ecarlson94/dotfiles](https://github.com/ecarlson94/dotfiles)
-- `BYOU` - [ecarlson94/userspace](https://github.com/ecarlson94/userspace)
-
-### Additional Resources
 - [`Dotbot Directives`](https://github.com/anishathalye/dotbot#directives)
-
