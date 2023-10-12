@@ -11,7 +11,7 @@ This tutorial will help you get started with using the dotbot-template to create
 
 ## Getting Started
 1. Navigate to [dotbot-template](https://github.com/ecarlson94/dotbot-template) in your browser
-1. Click on the green `Use this template` button
+1. Click on the `Use this template` button
    - This will take you to the `Create a new repository` screen
 1. Name your repository `dotfiles`
 1. Click on the green `Create repository from template` button
